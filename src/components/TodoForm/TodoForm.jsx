@@ -1,7 +1,9 @@
+import { useState } from "react";
+import { PRIORITIES, PRIORITY_DEFAULT } from "../../constants/priority";
 import styles from "./TodoForm.module.css";
 
 export function TodoForm({ onCreate }) {
-
+  const [showAllFields, setShowAllFields] = useState(false);
   
   function handleSubmition(event){
     event.preventDefault();
@@ -11,9 +13,9 @@ export function TodoForm({ onCreate }) {
 
     onCreate({
       name: elements.name.value,
-      description: elements.description.value,
-      deadline: elements.deadline.value,
-      priority: elements.priority.value,
+      description: elements.description?.value ?? "",
+      deadline: elements.deadline?.value ?? "",
+      priority: elements.priority?.value ?? "",
       completed: false
     });
 
@@ -23,8 +25,11 @@ export function TodoForm({ onCreate }) {
 
   return (
     <section>
-      <h3 className={styles.Title}>New To-Do</h3>
-
+      <h3 className={styles.Title}>
+        New To-Do
+        <button onClick={() => setShowAllFields(!showAllFields)}>{showAllFields ? 'Hide' : 'Show'} all fields</button>
+      </h3>
+      
       <form className={styles.Form} onSubmit={handleSubmition}>
         <div className={styles.FormFields}>
           <div className={styles.FormField}>
@@ -36,7 +41,8 @@ export function TodoForm({ onCreate }) {
               autoComplete="off"
             />
           </div>
-
+          {showAllFields &&
+          <>
           <div className={styles.FormField}>
             <textarea
               aria-label="Description"
@@ -54,14 +60,14 @@ export function TodoForm({ onCreate }) {
 
             <div className={styles.FormField}>
               <label htmlFor="priority">Priority</label>
-              <select defaultValue="none" id="priority" name="priority">
-                <option value="none">None</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
+              <select defaultValue={PRIORITY_DEFAULT} id="priority" name="priority">
+                {Object.entries(PRIORITIES).map(([key, {label}]) =>
+                  <option key={key} value={key}>{label}</option>
+                )}
               </select>
             </div>
           </div>
+          </>}
         </div>
 
         <input type="submit" value="Add" />
