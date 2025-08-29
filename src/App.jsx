@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import styles from './App.module.css'
-import { TodoForm } from './components/TodoForm/TodoForm'
-import { TodoList } from './components/TodoList/TodoList';
+import { useState } from "react";
+import { TodoForm } from "./components/TodoForm/TodoForm";
+import { TodoList } from "./components/TodoList/TodoList";
+import styles from "./App.module.css";
+import { TodoFilters } from "./components/TodoFilters/TodoFiltres";
 
-function App() {
-  const TODOS_DEFAULT = [
+const TODOS_DEFAULT = [
   {
     id: "1",
     name: "Buy an Ice Cream",
@@ -31,7 +31,7 @@ function App() {
   },
   {
     id: "4",
-    name: "Test Todo onlye with a name",
+    name: "Test Todo with a name",
     description: "",
     deadline: "",
     priority: "none",
@@ -39,30 +39,53 @@ function App() {
   },
 ];
 
+function App() {
   const [todos, setTodos] = useState(TODOS_DEFAULT);
+  const [filters, setFilters] = useState({});
+
+  function handleCreate(newTodo) {
+    setTodos((prevTodos) => [
+      ...prevTodos,
+      { id: `${prevTodos.length + 1}`, ...newTodo },
+    ]);
+  }
 
   function handleUpdate(id, newTodo) {
     setTodos((prevTodos) =>
-      prevTodos.map((todo) => (todo.id === id ? newTodo : todo)));
+      prevTodos.map((todo) => (todo.id === id ? newTodo : todo))
+    );
   }
 
-  function handleCreate(newTodo) {
-    setTodos((prevTodos) => [...prevTodos, {id: `${prevTodos.length + 1}`, newTodo}]);
+  function handleDelete(id) {
+    setTodos((prevTodos) => prevTodos.filter((todo) => todo.id !== id));
+  }
+
+  function filterTodos(todo) {
+    const { completed, priority } = filters;
+    return (
+      (completed === "" || todo.completed === completed) &&
+      (priority === "" || todo.priority === priority)
+    );
   }
 
   return (
     <div className={styles.App}>
       <header className={styles.Header}>
-        <img src='images/to-do.png' alt='to-do logo' className={styles.Logo} />
+        <img className={styles.Logo} src="images/to-do.png" />
         <h2 className={styles.Title}>To-Do App</h2>
       </header>
 
       <div className={styles.AppContainer}>
         <TodoForm onCreate={handleCreate} />
-        <TodoList todos={todos}  onUpdate={handleUpdate}/>
+        <TodoFilters onFilter={setFilters} />
+        <TodoList
+          todos={todos.filter(filterTodos)}
+          onUpdate={handleUpdate}
+          onDelete={handleDelete}
+        />
       </div>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
